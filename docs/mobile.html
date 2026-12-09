@@ -8,6 +8,9 @@
 <title>Receiver</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23252a2e'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%238d959c' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23d9a441'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root{
     --shell:#16191b; --panel:#252a2e; --panel-hi:#2f353a; --slat:#3a4046;
@@ -174,14 +177,58 @@
   @media (hover:hover) and (pointer:fine){ .mute{display:inline-flex} }
   .dock.muted .mini-n,.dock.muted .mini-s{opacity:.45}
 
-  /* Strip mode: a very short desktop window. Only the player bar, filling the window edge to edge. */
-  @media (max-height:200px){
-    html,body{overflow:hidden}
-    body:has(#dock:not([hidden])) main{display:none}
-    .dock{top:0;display:flex;align-items:center;border-radius:0;box-shadow:none;border-top:0;padding:0 12px}
-    .dock .grab{display:none}
-    .dock-row{width:100%;gap:10px}
+  /* Strip mode (Calibre Noir): a short, wide desktop window. One bar, edge to edge. */
+  .strip{display:none}
+  @media (max-height:220px) and (min-width:520px){
+    html,body{overflow:hidden;height:100%}
+    body{padding:0;background:#030407}
+    main,.dock,.player{display:none!important}
+    .strip{display:flex;position:fixed;inset:0;box-sizing:border-box;padding:10px 12px;gap:12px;
+      background:linear-gradient(#0d1017,#06080c);box-shadow:inset 0 0 0 1px #1c2230;font-family:Jost,-apple-system,sans-serif;color:#f3ead7}
   }
+  .s-panel{flex:1;min-width:0;display:flex;border-radius:7px;background:#090c13;box-shadow:inset 0 0 0 1px #1a2030,inset 0 2px 10px rgba(0,0,0,.8);overflow:hidden}
+  .s-lbl,.s-sub,.s-ph,.s-top,.s-mh{font:500 8.5px Jost,sans-serif;letter-spacing:.26em;text-transform:uppercase;white-space:nowrap}
+  .s-clock{width:150px;flex:none;box-sizing:border-box;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid #1d2433}
+  .s-lbl{color:#a8936a;overflow:hidden;text-overflow:ellipsis}
+  .s-time{font:300 clamp(28px,24vh,40px)/1 Jost,sans-serif;font-variant-numeric:tabular-nums;color:#f3ead7}
+  .s-sub{color:#8d8a98;letter-spacing:.2em}
+  .s-ph{display:flex;align-items:center;gap:7px;color:#6f6c7a}
+  .s-ph i{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .s-ph.on{color:#e6cf9c}.s-ph.on i{box-shadow:0 0 6px #e6cf9c}
+  .s-ph.warn{color:#c98a3e}
+  .s-main{flex:1;min-width:0;box-sizing:border-box;padding:9px 16px;display:flex;flex-direction:column;justify-content:space-between}
+  .s-top{display:flex;justify-content:space-between;gap:10px;color:#a8936a}
+  .s-top span:first-child{overflow:hidden;text-overflow:ellipsis}
+  .s-name{font:600 clamp(20px,18vh,29px)/1.05 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .s-trk{font:italic 500 clamp(13px,10vh,16px)/1.2 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;color:#d8cbb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
+  .s-tape{position:relative;height:18px;flex:none}
+  .s-ticks{position:absolute;left:0;right:0;top:0;height:7px;display:flex;justify-content:space-between;align-items:flex-start}
+  .s-ticks span{width:1px;height:3px;background:#4a5266}.s-ticks span:nth-child(4n+1){height:7px}
+  .s-ends{position:absolute;left:0;right:0;top:9px;display:flex;justify-content:space-between;font:500 8px Jost,sans-serif;letter-spacing:.16em;color:#6f6c7a}
+  .s-mark{position:absolute;top:-3px;left:0;width:2px;height:13px;margin-left:-1px;background:#e6cf9c;box-shadow:0 0 6px rgba(230,207,156,.7);transition:left .5s cubic-bezier(.3,.7,.2,1)}
+  .s-meter{width:132px;flex:none;box-sizing:border-box;padding:10px 14px;border-left:1px solid #1d2433;display:flex;flex-direction:column;gap:6px}
+  .strip.no-meter .s-meter{display:none}
+  .s-mh{color:#a8936a}
+  .s-bars{flex:1;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid #1d2433}
+  .s-bars span{flex:1;height:4%;background:#e3d6b8;border-radius:1px;transition:height .19s linear}
+  .s-bars span:nth-child(n+13){background:#e6a85c}
+  .s-ctl{width:196px;flex:none;display:flex;flex-direction:column;justify-content:space-between}
+  .s-row{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+  .rk{width:44px;height:44px;border-radius:50%;border:1px solid #6d6250;display:flex;align-items:center;justify-content:center;color:#16171d;
+    background:radial-gradient(circle at 38% 30%,#fbf5e8,#c9bc9f 55%,#8a7e68);box-shadow:0 3px 6px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.7)}
+  .rk.big{width:56px;height:56px;border-color:#000;color:#e9dcc0;background:radial-gradient(circle at 38% 30%,#2a3040,#0c0f16 70%);
+    box-shadow:0 0 0 2px #8a7e68,0 4px 8px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12)}
+  .rk:active:not(:disabled),.tk:active:not(:disabled){transform:translateY(1px)}
+  .s-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tk{height:38px;border-radius:5px;border:1px solid #000;background:linear-gradient(#1d212b,#12151c);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 #000;
+    color:#cfc4ab;font:500 8px Jost,sans-serif;letter-spacing:.16em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+  .tk i{width:12px;height:2px;background:#3a3f4b}
+  .tk[aria-pressed="true"] i{background:#d9c18f;box-shadow:0 0 4px rgba(217,193,143,.6)}
+  .rk:focus-visible,.tk:focus-visible{outline:2px solid #d9c18f;outline-offset:2px}
+  /* Narrower strips drop the meter, then the clock column. */
+  @media (max-height:220px) and (max-width:820px){ .s-meter{display:none} }
+  @media (max-height:220px) and (max-width:640px){ .s-clock{display:none} }
+  @media (max-height:150px){ .s-tape{display:none} .s-keys .tk{height:32px} .rk{width:38px;height:38px} .rk.big{width:46px;height:46px} }
 </style>
 </head>
 <body>
@@ -218,6 +265,40 @@
     <button class="rnd amb" id="miniNext" aria-label="Next station"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 6v12l8-6zM4 6v12l8-6z"/></svg></button>
   </div>
 </div>
+
+<section class="strip" id="strip" aria-label="Receiver">
+  <div class="s-panel">
+    <div class="s-clock">
+      <div class="s-lbl" id="sPlace">Receiver</div>
+      <div class="s-time" id="sTime">--:--</div>
+      <div class="s-sub" id="sUtc">Local</div>
+      <div class="s-ph" id="sPh"><i></i><span id="sPhT">Standby</span></div>
+    </div>
+    <div class="s-main">
+      <div class="s-top"><span id="sMeta"></span><span id="sPos"></span></div>
+      <div class="s-name" id="sName">Receiver</div>
+      <div class="s-trk" id="sTrk">Pick a station.</div>
+      <div class="s-tape" aria-hidden="true"><div class="s-ticks" id="sTicks"></div><div class="s-ends"><span>01</span><span id="sEnd"></span></div><div class="s-mark" id="sMark"></div></div>
+    </div>
+    <div class="s-meter" aria-hidden="true">
+      <div class="s-mh"><span>Signal</span></div>
+      <div class="s-bars" id="sBars"></div>
+    </div>
+  </div>
+  <div class="s-ctl">
+    <div class="s-row">
+      <button class="rk" id="sPrev" aria-label="Previous station"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 6v12L3 12zM20 6v12l-8-6z"/></svg></button>
+      <button class="rk big" id="sPlay" aria-label="Play"></button>
+      <button class="rk" id="sNext" aria-label="Next station"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 6v12l8-6zM4 6v12l8-6z"/></svg></button>
+    </div>
+    <div class="s-keys">
+      <button class="tk" id="sMute" aria-pressed="false" title="Mute (M)"><i></i>Mute</button>
+      <button class="tk" id="sKeep" aria-pressed="false"><i></i>Keep</button>
+      <button class="tk" id="sSleep" aria-pressed="false"><i></i><span id="sSleepT">Sleep</span></button>
+      <button class="tk" id="sMeterBtn" aria-pressed="true"><i></i>Meter</button>
+    </div>
+  </div>
+</section>
 
 <section class="player" id="player" role="dialog" aria-modal="true" aria-label="Now playing" aria-hidden="true" inert>
   <div class="p-top" id="pTop">
@@ -485,6 +566,15 @@ const ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="current
 function addSlats(el, n){ for(let i=0;i<n;i++){ const d=document.createElement("div"); d.className="slat"; el.appendChild(d); } }
 addSlats($("#grille"), 22);
 const slats = [...document.querySelectorAll(".slat")];
+/* Strip mode: decorative meter bars and tape ticks. The meter follows playback
+   state, not loudness: most streams send no CORS headers, so Web Audio can't read them. */
+const stripEl = $("#strip"), stripMQ = window.matchMedia("(max-height:220px) and (min-width:520px)");
+const stripOn = () => stripMQ.matches;
+for(let i=0;i<14;i++) $("#sBars").appendChild(document.createElement("span"));
+for(let i=0;i<45;i++) $("#sTicks").appendChild(document.createElement("span"));
+const sBars = [...document.querySelectorAll("#sBars span")];
+const METER_KEY = "receiver.strip.meter";
+stripEl.classList.toggle("no-meter", store.get(METER_KEY) === "off");
 
 /* ---------- playback ----------
    phase: off | tuning | live | buffering | retry | paused | nosig
@@ -503,13 +593,16 @@ function animate(on){
   document.body.classList.toggle("playing", on);
   if(on === !!animTimer) return;
   clearInterval(animTimer); animTimer = null;
-  if(!on){ slats.forEach(s => s.style.height = "26%"); return; }
+  if(!on){ slats.forEach(s => s.style.height = "26%"); sBars.forEach(b => b.style.height = "4%"); return; }
   animTimer = setInterval(() => {
     if(document.hidden) return;
     const t = Date.now()/380;
     slats.forEach((s,i) => {
       const base = 34 + 30*Math.sin(t + i*0.7);
       s.style.height = Math.max(18, Math.min(96, base + Math.random()*26)) + "%";
+    });
+    if(stripOn()) sBars.forEach((b,i) => {
+      b.style.height = audio.muted ? "4%" : Math.max(8, Math.min(100, 40 + 28*Math.sin(t + i*0.7) + Math.random()*32)) + "%";
     });
   }, 190);
 }
@@ -576,6 +669,7 @@ function paint(){
   sleepBtn.textContent = sleepAt ? "Sleep " + Math.max(1, Math.ceil((sleepAt - Date.now())/60000)) + "m" : "Sleep";
   sleepBtn.classList.toggle("lit", !!sleepAt);
 
+  paintStrip(shown, sl0, si, kept);
   animate(phase === "live");
   if("mediaSession" in navigator){
     try{ navigator.mediaSession.playbackState =
@@ -583,6 +677,65 @@ function paint(){
       : (phase === "paused" ? "paused" : "none"); }catch(e){}
   }
 }
+function utcOffset(s){
+  const tz = tzFor(s); if(!tz) return "";
+  try{
+    const p = new Intl.DateTimeFormat("en-GB", {timeZone:tz, timeZoneName:"shortOffset"}).formatToParts(new Date()).find(x => x.type === "timeZoneName");
+    return p ? p.value.replace("GMT", "UTC") : "";
+  }catch(e){ return ""; }
+}
+function paintStrip(shown, list, si, kept){
+  const playing = playingNow();
+  $("#sPlace").textContent = shown ? ((shown.place || "").split(",")[0].trim() || shown.n) : "Receiver";
+  $("#sTime").textContent = (shown && localTime(shown)) || "--:--";
+  const off = shown ? utcOffset(shown) : "";
+  $("#sUtc").textContent = off ? off + " · Local" : "Local";
+  const ph = $("#sPh");
+  const warm = audio.muted && playing;
+  ph.className = "s-ph" + (phase === "live" && !warm ? " on" : (warm || phase === "retry" || phase === "buffering" || phase === "tuning" ? " warn" : ""));
+  $("#sPhT").textContent = warm ? "Muted" : (phase === "off" ? "Standby" : FREQ[phase]);
+  $("#sMeta").textContent = shown ? [shown.lang, shown.cat].filter(Boolean).join(" · ") : "";
+  $("#sPos").textContent = si >= 0 ? String(si + 1).padStart(2, "0") + " / " + list.length : (list.length ? list.length + " stations" : "");
+  $("#sEnd").textContent = list.length ? String(list.length) : "";
+  $("#sMark").style.left = (si >= 0 && list.length > 1 ? si / (list.length - 1) * 100 : 0) + "%";
+  $("#sMark").style.opacity = si >= 0 ? 1 : 0;
+  $("#sName").textContent = shown ? shown.n : "Receiver";
+  $("#sTrk").textContent = statusNote ? statusNote
+    : (phase === "live" && npTrack) ? npTrack.artist + " — " + npTrack.title
+    : phase === "live" ? "Live from " + (current.place || current.n)
+    : statusEl.textContent;
+  const sp = $("#sPlay");
+  if(sp.dataset.mode !== String(playing)){
+    sp.dataset.mode = String(playing);
+    sp.innerHTML = playing ? ICON_STOP : ICON_PLAY;
+  }
+  sp.setAttribute("aria-label", playing ? "Stop" : "Play");
+  sp.disabled = !playing && !resumable();
+  $("#sPrev").disabled = $("#sNext").disabled = !list.length;
+  $("#sMute").disabled = !current;
+  $("#sMute").setAttribute("aria-pressed", String(!!current && audio.muted));
+  $("#sKeep").disabled = !(shown && shown.id);
+  $("#sKeep").setAttribute("aria-pressed", String(!!kept));
+  const sleepMin = sleepAt ? Math.max(1, Math.ceil((sleepAt - Date.now())/60000)) : 0;
+  $("#sSleep").disabled = !current || phase === "paused";
+  $("#sSleep").setAttribute("aria-pressed", String(!!sleepAt));
+  $("#sSleepT").textContent = sleepMin ? sleepMin + "m" : "Sleep";
+  $("#sMeterBtn").setAttribute("aria-pressed", String(!stripEl.classList.contains("no-meter")));
+}
+$("#sPrev").onclick = () => step(-1);
+$("#sNext").onclick = () => step(1);
+$("#sPlay").onclick = () => toggle();
+$("#sMute").onclick = () => { setMute(!audio.muted); paint(); };
+$("#sKeep").onclick = () => keep();
+$("#sSleep").onclick = () => sleepBtn.onclick();
+$("#sMeterBtn").onclick = () => {
+  const hide = !stripEl.classList.contains("no-meter");
+  stripEl.classList.toggle("no-meter", hide);
+  store.set(METER_KEY, hide ? "off" : "on");
+  paint();
+};
+if(stripMQ.addEventListener) stripMQ.addEventListener("change", () => paint());
+
 function setPhase(p, note){ phase = p; statusNote = note || ""; paint(); }
 
 function remember(s){
@@ -843,7 +996,7 @@ document.addEventListener("keydown", e => {
   if(e.key !== "m" && e.key !== "M") return;
   if(e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
   const t = e.target; if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-  e.preventDefault(); setMute(!audio.muted);
+  e.preventDefault(); setMute(!audio.muted); paint();
 });
 (() => {
   let x0 = 0, y0 = 0, t0 = 0;
